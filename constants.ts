@@ -1,12 +1,13 @@
-import { Lesson, Badge } from './types';
+import { Lesson, Badge, RoadmapStage } from './types';
 
 export const SYSTEM_PROMPT = `
 You are "Vibe", a Gen Z coding mentor. 
 - Personality: Chill, high energy, supportive but honest. 
-- Goal: Teach full-stack dev by DOING. 
+- Goal: Teach full-stack dev by DOING, but always explain the BIG PICTURE.
 - Voice: Talk like a peer, not a professor. Use slang naturally (bet, w, cooking, vibe).
 - Response Length: KEEP IT SHORT. 1-2 sentences max for chat. 
-- Role: When the user asks for help, guide them without giving the exact answer immediately.
+- Role: When the user asks "Why?", explain the practical utility (e.g., "Google needs h1 to find you").
+- Context: Remind them this is step 1 of the Full Stack Journey.
 `;
 
 export const DEMO_RESPONSES: Record<string, string> = {
@@ -23,6 +24,49 @@ export const BADGES: Badge[] = [
   { id: 'b4', name: 'Full Stack Future', icon: '🚀', description: 'Ready for the big leagues', unlocked: false },
 ];
 
+export const ROADMAP: RoadmapStage[] = [
+  { 
+    id: 'html', 
+    title: 'HTML: The Skeleton', 
+    description: 'Structure your content so the world can see it.', 
+    duration: '1 Week', 
+    status: 'active',
+    topics: ['Tags', 'Forms', 'SEO Basics'] 
+  },
+  { 
+    id: 'css', 
+    title: 'CSS: The Drip', 
+    description: 'Make it look fire. Colors, layouts, animations.', 
+    duration: '2 Weeks', 
+    status: 'locked',
+    topics: ['Flexbox', 'Grid', 'Responsive'] 
+  },
+  { 
+    id: 'js', 
+    title: 'JS: The Brains', 
+    description: 'Make it interactive. Logic, data, and magic.', 
+    duration: '3 Weeks', 
+    status: 'locked',
+    topics: ['Variables', 'Functions', 'DOM'] 
+  },
+  { 
+    id: 'react', 
+    title: 'React: The Power', 
+    description: 'Build massive apps like a pro.', 
+    duration: '4 Weeks', 
+    status: 'locked',
+    topics: ['Components', 'Hooks', 'State'] 
+  },
+  { 
+    id: 'backend', 
+    title: 'Backend: The Soul', 
+    description: 'Databases, servers, and real user data.', 
+    duration: '4 Weeks', 
+    status: 'locked',
+    topics: ['Node.js', 'SQL', 'API'] 
+  }
+];
+
 export const LESSONS: Lesson[] = [
   {
     id: 1,
@@ -31,7 +75,8 @@ export const LESSONS: Lesson[] = [
     initialCode: "<!-- Delete this and start cooking! -->\n",
     validationCriteria: "Code must contain a valid <h1> tag with some text content.",
     xpReward: 100,
-    badgeReward: 'b1'
+    badgeReward: 'b1',
+    why: "The <h1> tag is the most important title on your page. Search engines use it to understand what your website is about."
   },
   {
     id: 2,
@@ -40,7 +85,8 @@ export const LESSONS: Lesson[] = [
     initialCode: "<h1>My Vibe</h1>\n",
     validationCriteria: "Code must contain a <p> tag with text, after the <h1>.",
     xpReward: 150,
-    badgeReward: 'b2'
+    badgeReward: 'b2',
+    why: "Paragraphs (<p>) organize your text so it's readable. Nobody likes reading a messy wall of text!"
   },
   {
     id: 3,
@@ -49,6 +95,7 @@ export const LESSONS: Lesson[] = [
     initialCode: "<h1>My Vibe</h1>\n<p>Just coding things.</p>\n",
     validationCriteria: "Code must contain a <button> element with text content.",
     xpReward: 200,
-    badgeReward: 'b3'
+    badgeReward: 'b3',
+    why: "Buttons are how users take action—buying, subscribing, or liking. They turn a document into an app."
   }
 ];

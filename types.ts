@@ -13,15 +13,24 @@ export interface Badge {
   unlocked: boolean;
 }
 
+export interface RoadmapStage {
+  id: string;
+  title: string;
+  description: string;
+  duration: string;
+  status: 'locked' | 'active' | 'completed';
+  topics: string[];
+}
+
 export interface Lesson {
   id: number;
   title: string;
   objective: string;
   initialCode: string;
-  // We now use the AI to validate, but keep keywords as a fallback/hint
   validationCriteria: string; 
   xpReward: number;
-  badgeReward?: string; // ID of badge to unlock
+  badgeReward?: string;
+  why: string; // New field for "Why this matters"
 }
 
 export enum GameState {

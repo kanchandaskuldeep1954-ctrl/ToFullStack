@@ -3,8 +3,8 @@ import { CodeEditor } from './components/CodeEditor';
 import { ChatInterface } from './components/ChatInterface';
 import { generateAIResponse, generateSpeech, validateCodeWithAI } from './services/geminiService';
 import { Message, GameState, Lesson, Badge } from './types';
-import { LESSONS, BADGES } from './constants';
-import { Trophy, Zap, Sparkles, Medal, Crown } from 'lucide-react';
+import { LESSONS, BADGES, ROADMAP } from './constants';
+import { Trophy, Zap, Sparkles, Medal, Crown, Map, Info, Lock, CheckCircle } from 'lucide-react';
 
 const App: React.FC = () => {
   // --- State ---
@@ -12,7 +12,7 @@ const App: React.FC = () => {
     {
       id: 'welcome',
       role: 'ai',
-      text: "Yo! I'm Vibe. I'm here to help you cook up some code. Say 'Start' or check the mission!",
+      text: "Yo! I'm Vibe. Check the Roadmap to see where we're heading, then hit the mic to start!",
       timestamp: Date.now()
     }
   ]);
@@ -22,6 +22,7 @@ const App: React.FC = () => {
   const [gameState, setGameState] = useState<GameState>(GameState.IDLE);
   const [badges, setBadges] = useState<Badge[]>(BADGES);
   const [showLeaderboard, setShowLeaderboard] = useState(false);
+  const [showRoadmap, setShowRoadmap] = useState(false);
   
   // Refs
   const recognitionRef = useRef<any>(null);
@@ -168,8 +169,6 @@ const App: React.FC = () => {
       const successMsg = `W! ${result.feedback} +${currentLesson.xpReward} XP. Ready for next level?`;
       addMessage('ai', successMsg);
       await playNaturalVoice(successMsg);
-      
-      // Auto-advance logic could go here, but let's let user initiate or confirm
     } else {
       const failMsg = `Not quite. ${result.feedback}`;
       addMessage('ai', failMsg);
@@ -200,6 +199,14 @@ const App: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-4">
+          <button 
+            onClick={() => setShowRoadmap(true)}
+            className="flex items-center gap-2 px-3 py-1.5 rounded-full hover:bg-white/5 transition-colors border border-white/10"
+          >
+            <Map className="text-blue-400" size={18} />
+            <span className="text-sm font-bold hidden md:inline text-blue-100">Roadmap</span>
+          </button>
+
           <button 
             onClick={() => setShowLeaderboard(!showLeaderboard)}
             className="flex items-center gap-2 px-3 py-1.5 rounded-full hover:bg-white/5 transition-colors"
@@ -250,23 +257,32 @@ const App: React.FC = () => {
 
         {/* Right Col: Editor & Preview (8 cols) */}
         <section className="md:col-span-8 h-full order-1 md:order-2 flex flex-col gap-4">
-          {/* Mission Bar */}
-          <div className="bg-gradient-to-r from-indigo-900/40 to-purple-900/40 border border-indigo-500/20 p-4 rounded-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4 backdrop-blur-sm">
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-500 text-white uppercase">Level {currentLesson.id}</span>
-                <h3 className="font-bold text-lg text-white">{currentLesson.title}</h3>
+          {/* Mission Bar with Context */}
+          <div className="bg-gradient-to-r from-indigo-900/40 to-purple-900/40 border border-indigo-500/20 p-4 rounded-xl flex flex-col gap-3 backdrop-blur-sm">
+            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-500 text-white uppercase">Level {currentLesson.id}</span>
+                  <h3 className="font-bold text-lg text-white">{currentLesson.title}</h3>
+                </div>
+                <p className="text-sm text-indigo-200">{currentLesson.objective}</p>
               </div>
-              <p className="text-sm text-indigo-200">{currentLesson.objective}</p>
+              
+              {code.includes(currentLesson.validationCriteria.split(' ')[0]) && (
+                 <button 
+                    onClick={advanceLesson}
+                    className="bg-white text-indigo-950 px-5 py-2 rounded-lg font-bold text-sm hover:scale-105 hover:shadow-lg hover:shadow-white/20 transition-all flex items-center gap-2 whitespace-nowrap"
+                  >
+                    NEXT LEVEL <Trophy size={16} />
+                  </button>
+              )}
             </div>
-            {code.includes(currentLesson.validationCriteria.split(' ')[0]) && ( // Simple fallback visual check
-               <button 
-                  onClick={advanceLesson}
-                  className="bg-white text-indigo-950 px-5 py-2 rounded-lg font-bold text-sm hover:scale-105 hover:shadow-lg hover:shadow-white/20 transition-all flex items-center gap-2 whitespace-nowrap"
-                >
-                  NEXT LEVEL <Trophy size={16} />
-                </button>
-            )}
+            
+            {/* Context / Why */}
+            <div className="bg-black/20 rounded-lg p-3 flex gap-3 text-sm border border-white/5">
+              <Info className="text-blue-400 shrink-0" size={18} />
+              <p className="text-slate-300 leading-relaxed"><span className="text-blue-300 font-bold">Why this matters:</span> {currentLesson.why}</p>
+            </div>
           </div>
 
           <div className="flex-1 h-full min-h-0">
@@ -304,6 +320,51 @@ const App: React.FC = () => {
               ))}
             </div>
           </div>
+        </div>
+      )}
+
+      {/* Roadmap Modal */}
+      {showRoadmap && (
+        <div className="fixed inset-0 bg-black/90 backdrop-blur-md z-50 flex items-center justify-center p-4 overflow-y-auto" onClick={() => setShowRoadmap(false)}>
+           <div className="w-full max-w-4xl bg-slate-900 border border-white/20 rounded-2xl overflow-hidden my-8" onClick={e => e.stopPropagation()}>
+              <div className="p-6 border-b border-white/10 flex items-center justify-between bg-gradient-to-r from-slate-900 to-indigo-950">
+                <div>
+                   <h2 className="font-bold text-2xl text-white mb-1 flex items-center gap-2"><Map className="text-blue-400" /> Full Stack Journey</h2>
+                   <p className="text-slate-400">Your roadmap from Rookie to Pro.</p>
+                </div>
+                <button onClick={() => setShowRoadmap(false)} className="bg-white/10 hover:bg-white/20 p-2 rounded-full transition-colors">✕</button>
+              </div>
+              
+              <div className="p-6 grid gap-6">
+                {ROADMAP.map((stage, i) => (
+                   <div key={stage.id} className={`relative p-5 rounded-2xl border ${stage.status === 'active' ? 'bg-indigo-900/20 border-indigo-500 shadow-[0_0_20px_rgba(99,102,241,0.2)]' : 'bg-white/5 border-white/5 opacity-70'} flex flex-col md:flex-row gap-6`}>
+                      {/* Status Icon */}
+                      <div className="flex-shrink-0">
+                         <div className={`w-12 h-12 rounded-full flex items-center justify-center text-xl ${stage.status === 'active' ? 'bg-indigo-500 text-white' : stage.status === 'completed' ? 'bg-green-500 text-black' : 'bg-slate-800 text-slate-500'}`}>
+                           {stage.status === 'completed' ? <CheckCircle size={24} /> : stage.status === 'active' ? <Sparkles size={24} /> : <Lock size={24} />}
+                         </div>
+                         {i < ROADMAP.length - 1 && (
+                            <div className="absolute left-11 top-16 bottom-[-24px] w-0.5 bg-white/10 hidden md:block"></div>
+                         )}
+                      </div>
+
+                      <div className="flex-1">
+                        <div className="flex flex-col md:flex-row md:items-center justify-between mb-2">
+                           <h3 className={`text-xl font-bold ${stage.status === 'active' ? 'text-white' : 'text-slate-300'}`}>{stage.title}</h3>
+                           <span className="text-xs font-mono bg-black/30 px-2 py-1 rounded text-slate-400 border border-white/5">{stage.duration}</span>
+                        </div>
+                        <p className="text-slate-400 mb-4">{stage.description}</p>
+                        
+                        <div className="flex flex-wrap gap-2">
+                          {stage.topics.map(t => (
+                             <span key={t} className="text-xs font-medium px-2 py-1 rounded-md bg-white/5 text-indigo-300 border border-indigo-500/20">{t}</span>
+                          ))}
+                        </div>
+                      </div>
+                   </div>
+                ))}
+              </div>
+           </div>
         </div>
       )}
     </div>

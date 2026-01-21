@@ -79,7 +79,7 @@ export const generateSpeech = async (text: string): Promise<AudioBuffer | null> 
         responseModalities: [Modality.AUDIO],
         speechConfig: {
           voiceConfig: {
-            prebuiltVoiceConfig: { voiceName: 'Kore' }, // 'Kore' or 'Puck' are good natural voices
+            prebuiltVoiceConfig: { voiceName: 'Puck' }, // 'Puck' is friendly and energetic
           },
         },
       },
